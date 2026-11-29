@@ -256,7 +256,7 @@ async function loadCycleHistory() {
       }
     }
 
-    updateCycleOverview(records[0]);
+    updateCycleOverview(records[0], records);
 
   } catch (error) {
     console.error("Cycle history error:", error);
@@ -265,36 +265,79 @@ async function loadCycleHistory() {
 }
 
 
-function updateCycleOverview(record) {
+function updateCycleOverview(record, history = []) {
 
-const nextPeriodDisplay =
-  document.getElementById("nextPeriodDisplay");
+  const nextPeriodDisplay =
+    document.getElementById("nextPeriodDisplay");
 
-const fertileWindowDisplay =
-  document.getElementById("fertileWindowDisplay");
+  const fertileWindowDisplay =
+    document.getElementById("fertileWindowDisplay");
 
-if (!nextPeriodDisplay || !fertileWindowDisplay) return;
+  const ovulationDisplay =
+    document.getElementById("ovulationDisplay");
 
-if (!record) {
+  if (!nextPeriodDisplay || !fertileWindowDisplay) return;
 
-  nextPeriodDisplay.textContent = "Not available";
-  fertileWindowDisplay.textContent = "Not available";
+  if (!record) {
 
-  return;
+    nextPeriodDisplay.textContent = "Not available";
+    fertileWindowDisplay.textContent = "Not available";
+
+    if (ovulationDisplay) {
+      ovulationDisplay.textContent = "Not available";
+    }
+
+    return;
+  }
+
+  const predictions =
+    PeriodWiseCycle.calculatePredictions(record, history);
+
+  if (!predictions) return;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const expectedDate = new Date(predictions.nextPeriod);
+  expectedDate.setHours(0, 0, 0, 0);
+
+  if (expectedDate < today) {
+
+    const overdueDays = Math.round(
+      (today - expectedDate) / (1000 * 60 * 60 * 24)
+    );
+
+    nextPeriodDisplay.textContent =
+      "Overdue by " + overdueDays + " day(s) — expected " +
+      PeriodWiseCycle.formatDate(predictions.nextPeriod);
+
+  } else if (expectedDate.getTime() === today.getTime()) {
+
+    nextPeriodDisplay.textContent =
+      "Expected today — " +
+      PeriodWiseCycle.formatDate(predictions.nextPeriod);
+
+  } else {
+
+    nextPeriodDisplay.textContent =
+      PeriodWiseCycle.formatDate(predictions.nextPeriod);
+
+  }
+
+  fertileWindowDisplay.textContent =
+    PeriodWiseCycle.formatDate(predictions.fertileStart) +
+    " – " +
+    PeriodWiseCycle.formatDate(predictions.fertileEnd);
+
+  if (ovulationDisplay) {
+
+    ovulationDisplay.textContent =
+      PeriodWiseCycle.formatDate(predictions.ovulation);
+
+  }
+
 }
 
-const predictions =
-  PeriodWiseCycle.calculatePredictions(record);
-
-nextPeriodDisplay.textContent =
-  PeriodWiseCycle.formatDate(predictions.nextPeriod);
-
-fertileWindowDisplay.textContent =
-  PeriodWiseCycle.formatDate(predictions.fertileStart) +
-  " – " +
-  PeriodWiseCycle.formatDate(predictions.fertileEnd);
-
-}
 
 // =====================================
 // 5. BBT TRACKER
