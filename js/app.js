@@ -276,6 +276,9 @@ function updateCycleOverview(record, history = []) {
   const ovulationDisplay =
     document.getElementById("ovulationDisplay");
 
+  const periodStatusMessage =
+    document.getElementById("periodStatusMessage");
+
   if (!nextPeriodDisplay || !fertileWindowDisplay) return;
 
   if (!record) {
@@ -285,6 +288,10 @@ function updateCycleOverview(record, history = []) {
 
     if (ovulationDisplay) {
       ovulationDisplay.textContent = "Not available";
+    }
+
+    if (periodStatusMessage) {
+      periodStatusMessage.textContent = "";
     }
 
     return;
@@ -308,19 +315,33 @@ function updateCycleOverview(record, history = []) {
     );
 
     nextPeriodDisplay.textContent =
-      "Overdue by " + overdueDays + " day(s) — expected " +
       PeriodWiseCycle.formatDate(predictions.nextPeriod);
+
+    if (periodStatusMessage) {
+      periodStatusMessage.textContent =
+        "Your period is approximately " + overdueDays +
+        " day(s) overdue. Has it started? If yes, record its actual first day above. If not, wait until it starts before saving a new period.";
+    }
 
   } else if (expectedDate.getTime() === today.getTime()) {
 
     nextPeriodDisplay.textContent =
-      "Expected today — " +
       PeriodWiseCycle.formatDate(predictions.nextPeriod);
+
+    if (periodStatusMessage) {
+      periodStatusMessage.textContent =
+        "Your period is expected today. This is only an estimate. Record a new period when bleeding actually begins.";
+    }
 
   } else {
 
     nextPeriodDisplay.textContent =
       PeriodWiseCycle.formatDate(predictions.nextPeriod);
+
+    if (periodStatusMessage) {
+      periodStatusMessage.textContent =
+        "Based on your recent cycle records. Your next period is estimated, not confirmed.";
+    }
 
   }
 
@@ -330,10 +351,8 @@ function updateCycleOverview(record, history = []) {
     PeriodWiseCycle.formatDate(predictions.fertileEnd);
 
   if (ovulationDisplay) {
-
     ovulationDisplay.textContent =
       PeriodWiseCycle.formatDate(predictions.ovulation);
-
   }
 
 }
