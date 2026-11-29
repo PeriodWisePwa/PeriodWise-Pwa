@@ -1,95 +1,121 @@
+
 const PeriodWiseCycle = {
 
-async savePeriod(date, periodLength, cycleLength) {
+  async savePeriod(date, periodLength, cycleLength) {
 
-if (!date || !periodLength || !cycleLength) {
-  throw new Error("Please complete all cycle information.");
-}
+    if (!date || !periodLength || !cycleLength) {
+      throw new Error("Please complete all cycle information.");
+    }
 
-const startDate = new Date(date + "T12:00:00");
+    const startDate = new Date(date + "T00:00:00");
 
-if (isNaN(startDate.getTime())) {
-  throw new Error("Please enter a valid period date.");
-}
+    if (isNaN(startDate.getTime())) {
+      throw new Error("Please enter a valid period date.");
+    }
 
-if (startDate > new Date()) {
-  throw new Error("Period start date cannot be in the future.");
-}
+    // Compare calendar dates, not the current time.
+    // This allows users to record a period starting today.
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-if (periodLength < 1 || periodLength > 10) {
-  throw new Error("Period duration must be between 1 and 10 days.");
-}
+    if (startDate > today) {
+      throw new Error("Period start date cannot be in the future.");
+    }
 
-if (cycleLength < 15 || cycleLength > 60) {
-  throw new Error("Cycle length must be between 15 and 60 days.");
-}
+    if (periodLength < 1 || periodLength > 10) {
+      throw new Error("Period duration must be between 1 and 10 days.");
+    }
 
-const record = {
-  startDate: date,
-  periodLength: Number(periodLength),
-  cycleLength: Number(cycleLength),
-  createdAt: new Date().toISOString()
-};
+    if (cycleLength < 15 || cycleLength > 60) {
+      throw new Error("Cycle length must be between 15 and 60 days.");
+    }
 
-return await PeriodWiseDB.save("cycleRecords", record);
+    const record = {
+      startDate: date,
+      periodLength: Number(periodLength),
+      cycleLength: Number(cycleLength),
+      createdAt: new Date().toISOString()
+    };
 
-},
+    return await PeriodWiseDB.save("cycleRecords", record);
+  },
 
-async getHistory() {
+  async getHistory() {
 
-const records = await PeriodWiseDB.getAll("cycleRecords");
+    const records = await PeriodWiseDB.getAll("cycleRecords");
 
-return records.sort((a, b) =>
-  new Date(b.startDate) - new Date(a.startDate)
-);
+    return records.sort((a, b) =>
+      new Date(b.startDate) - new Date(a.startDate)
+    );
+  },
 
-},
+  async deletePeriod(id) {
 
-async deletePeriod(id) {
+    return await PeriodWiseDB.delete("cycleRecords", id);
+  },
 
-return await PeriodWiseDB.delete("cycleRecords", id);
+  calculatePredictions(record, history = []) {
 
-},
+    if (!record) return null;
 
-calculatePredictions(record) {
+    const start = new Date(record.startDate + "T12:00:00");
 
-if (!record) return null;
+    if (isNaN(start.getTime())) return null;
 
-const start = new Date(record.startDate + "T12:00:00");
+    // Use up to three recent saved cycle-length estimates.
+    const recentLengths = history
+      .slice(0, 3)
+      .map(item => Number(item.cycleLength))
+      .filter(length =>
+        Number.isFinite(length) &&
+        length >= 15 &&
+        length <= 60
+      );
 
-const nextPeriod = new Date(start);
+    // Fall back to the latest record when history is insufficient.
+    const lengths = recentLengths.length
+      ? recentLengths
+      : [Number(record.cycleLength)];
 
-nextPeriod.setDate(
-  nextPeriod.getDate() + Number(record.cycleLength)
-);
+    const averageCycleLength = Math.round(
+      lengths.reduce((total, length) => total + length, 0) /
+      lengths.length
+    );
 
-const ovulation = new Date(nextPeriod);
+    const nextPeriod = new Date(start);
 
-ovulation.setDate(ovulation.getDate() - 14);
+    nextPeriod.setDate(
+      nextPeriod.getDate() + averageCycleLength
+    );
 
-const fertileStart = new Date(ovulation);
-fertileStart.setDate(fertileStart.getDate() - 5);
+    // Ovulation is estimated approximately 14 days
+    // before the next expected period.
+    const ovulation = new Date(nextPeriod);
 
-const fertileEnd = new Date(ovulation);
-fertileEnd.setDate(fertileEnd.getDate() + 1);
+    ovulation.setDate(ovulation.getDate() - 14);
 
-return {
-  nextPeriod,
-  ovulation,
-  fertileStart,
-  fertileEnd
-};
+    const fertileStart = new Date(ovulation);
+    fertileStart.setDate(fertileStart.getDate() - 5);
 
-},
+    const fertileEnd = new Date(ovulation);
+    fertileEnd.setDate(fertileEnd.getDate() + 1);
 
-formatDate(date) {
+    return {
+      nextPeriod,
+      ovulation,
+      fertileStart,
+      fertileEnd,
+      averageCycleLength
+    };
+  },
 
-return date.toLocaleDateString(undefined, {
-  day: "numeric",
-  month: "short",
-  year: "numeric"
-});
+  formatDate(date) {
 
-}
+    return date.toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
 
 };
