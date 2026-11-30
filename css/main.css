@@ -1543,3 +1543,16 @@ main {
 
 /* END TTC JOURNAL DESIGN */
 
+/* Period confirmation buttons */
+.cycle-confirmation-buttons {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.cycle-confirmation-buttons button {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+
