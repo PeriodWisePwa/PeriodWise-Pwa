@@ -264,7 +264,7 @@ async function loadCycleHistory() {
   }
 }
 
-
+  
 function updateCycleOverview(record, history = []) {
 
   const nextPeriodDisplay =
@@ -308,41 +308,100 @@ function updateCycleOverview(record, history = []) {
   const expectedDate = new Date(predictions.nextPeriod);
   expectedDate.setHours(0, 0, 0, 0);
 
-  if (expectedDate < today) {
+  nextPeriodDisplay.textContent =
+    PeriodWiseCycle.formatDate(predictions.nextPeriod);
 
-    const overdueDays = Math.round(
-      (today - expectedDate) / (1000 * 60 * 60 * 24)
-    );
+  if (periodStatusMessage) {
 
-    nextPeriodDisplay.textContent =
-      PeriodWiseCycle.formatDate(predictions.nextPeriod);
+    periodStatusMessage.replaceChildren();
 
-    if (periodStatusMessage) {
-      periodStatusMessage.textContent =
-        "Your period is approximately " + overdueDays +
-        " day(s) overdue. Has it started? If yes, record its actual first day above. If not, wait until it starts before saving a new period.";
-    }
+    if (expectedDate <= today) {
 
-  } else if (expectedDate.getTime() === today.getTime()) {
+      const overdueDays = Math.round(
+        (today - expectedDate) / (1000 * 60 * 60 * 24)
+      );
 
-    nextPeriodDisplay.textContent =
-      PeriodWiseCycle.formatDate(predictions.nextPeriod);
+      const message = document.createElement("p");
 
-    if (periodStatusMessage) {
-      periodStatusMessage.textContent =
-        "Your period is expected today. This is only an estimate. Record a new period when bleeding actually begins.";
-    }
+      message.textContent = overdueDays > 0
+        ? "Your period is approximately " + overdueDays +
+          " day(s) overdue. Has it started?"
+        : "Your period is expected today. Did it start today?";
 
-  } else {
+      periodStatusMessage.appendChild(message);
 
-    nextPeriodDisplay.textContent =
-      PeriodWiseCycle.formatDate(predictions.nextPeriod);
+      const buttonContainer = document.createElement("div");
+      buttonContainer.className = "cycle-confirmation-buttons";
 
-    if (periodStatusMessage) {
+      const yesButton = document.createElement("button");
+      yesButton.type = "button";
+      yesButton.className = "primary-button";
+      yesButton.textContent = "YES";
+
+      const noButton = document.createElement("button");
+      noButton.type = "button";
+      noButton.className = "secondary-button";
+      noButton.textContent = "NO";
+
+      yesButton.addEventListener("click", function () {
+
+        const cycleForm =
+          document.getElementById("cycleForm");
+
+        const periodStart =
+          document.getElementById("periodStart");
+
+        const cycleMessage =
+          document.getElementById("cycleMessage");
+
+        if (!cycleForm || !periodStart) return;
+
+        // Only prefill today's date when the expected date is today.
+        if (overdueDays === 0) {
+          periodStart.value =
+            today.getFullYear() + "-" +
+            String(today.getMonth() + 1).padStart(2, "0") + "-" +
+            String(today.getDate()).padStart(2, "0");
+        } else {
+          // For overdue periods, let the user enter the actual start date.
+          periodStart.value = "";
+        }
+
+        if (cycleMessage) {
+          cycleMessage.textContent =
+            "Please enter and confirm the actual first day of bleeding and period duration before saving.";
+        }
+
+        cycleForm.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+
+        periodStart.focus();
+      });
+
+      noButton.addEventListener("click", function () {
+
+        periodStatusMessage.replaceChildren();
+
+        const response = document.createElement("p");
+        response.textContent =
+          "Thank you for confirming. Wait until your period actually starts before recording a new period. Your existing records and predictions have not been changed.";
+
+        periodStatusMessage.appendChild(response);
+      });
+
+      buttonContainer.appendChild(yesButton);
+      buttonContainer.appendChild(noButton);
+
+      periodStatusMessage.appendChild(buttonContainer);
+
+    } else {
+
       periodStatusMessage.textContent =
         "Based on your recent cycle records. Your next period is estimated, not confirmed.";
-    }
 
+    }
   }
 
   fertileWindowDisplay.textContent =
