@@ -79,11 +79,12 @@ async savePeriod(date, periodLength, cycleLength) {
   }
 
   const record = {
-    startDate: date,
-    periodLength: duration,
-    cycleLength: calculatedCycleLength,
-    createdAt: new Date().toISOString()
-  };
+  startDate: date,
+  periodLength: duration,
+  cycleLength: calculatedCycleLength,
+  averageCycleLength: enteredCycleLength,
+  createdAt: new Date().toISOString()
+};
 
   return await PeriodWiseDB.save("cycleRecords", record);
 },
