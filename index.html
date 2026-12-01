@@ -213,25 +213,38 @@
 
   <div class="card">
     <h3>Record your period</h3>
+  
+<form id="cycleForm">
 
-    <form id="cycleForm">
+  <label for="periodStart">First day of your last period</label>
+  <input type="date" id="periodStart" required>
 
-      <label for="periodStart">First day of your last period</label>
-      <input type="date" id="periodStart" required>
+  <label for="periodDuration">How many days did your period last?</label>
+  <input type="number" id="periodDuration" min="1" max="10" value="5" required>
 
-      <label for="periodDuration">How many days did your period last?</label>
-      <input type="number" id="periodDuration" min="1" max="10" value="5" required>
+  <label for="cycleLength">Your average cycle length (days)</label>
+  <input type="number" id="cycleLength" min="15" max="60" value="28" required>
 
-      <label for="cycleLength">Your average cycle length (days)</label>
-      <input type="number" id="cycleLength" min="15" max="60" value="28" required>
+  <div id="cycleLengthConfirmation" style="display:none;" class="muted">
+    <p id="cycleLengthSuggestion"></p>
 
-      <button type="submit" class="primary-button">
-        Save Period
-      </button>
+    <button type="button" id="confirmCycleLength" class="primary-button">
+      Yes, that's correct
+    </button>
 
-      <p id="cycleMessage" role="status" aria-live="polite"></p>
+    <button type="button" id="changeCycleLength" class="secondary-button">
+      No, let me change it
+    </button>
+  </div>
 
-    </form>
+  <button type="submit" class="primary-button">
+    Save Period
+  </button>
+
+  <p id="cycleMessage" role="status" aria-live="polite"></p>
+
+</form>
+
   </div>
 
   <div class="card">
