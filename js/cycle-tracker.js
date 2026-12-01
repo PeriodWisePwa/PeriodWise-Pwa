@@ -87,7 +87,22 @@ async savePeriod(date, periodLength, cycleLength) {
 
   return await PeriodWiseDB.save("cycleRecords", record);
 },
+ 
+async getHistory() {
 
+  const records = await PeriodWiseDB.getAll("cycleRecords");
+
+  return records.sort((a, b) =>
+    new Date(b.startDate) - new Date(a.startDate)
+  );
+
+},
+
+async deletePeriod(id) {
+
+  return await PeriodWiseDB.delete("cycleRecords", id);
+
+},
   
 calculatePredictions(record, history = []) {
 
