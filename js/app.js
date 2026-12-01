@@ -360,21 +360,34 @@ function updateCycleOverview(record, history = []) {
 
         if (!cycleForm || !periodStart) return;
 
-        // Only prefill today's date when the expected date is today.
-        if (overdueDays === 0) {
-          periodStart.value =
-            today.getFullYear() + "-" +
-            String(today.getMonth() + 1).padStart(2, "0") + "-" +
-            String(today.getDate()).padStart(2, "0");
-        } else {
-          // For overdue periods, let the user enter the actual start date.
-          periodStart.value = "";
-        }
+        // Prepare the actual period start date.
+const todayString =
+  today.getFullYear() + "-" +
+  String(today.getMonth() + 1).padStart(2, "0") + "-" +
+  String(today.getDate()).padStart(2, "0");
 
-        if (cycleMessage) {
-          cycleMessage.textContent =
-            "Please enter and confirm the actual first day of bleeding and period duration before saving.";
-        }
+periodStart.max = todayString;
+
+if (overdueDays === 0) {
+
+  // Expected period is today.
+  periodStart.value = todayString;
+
+  if (cycleMessage) {
+    cycleMessage.textContent =
+      "Please confirm that bleeding actually started today. You can change the date if necessary.";
+  }
+
+} else {
+
+  // The user may have started bleeding before opening the app.
+  periodStart.value = "";
+
+  if (cycleMessage) {
+    cycleMessage.textContent =
+      "When did your bleeding actually begin? Enter the first day of bleeding, not today's date unless bleeding started today.";
+  }
+}
 
         cycleForm.scrollIntoView({
           behavior: "smooth",
