@@ -88,60 +88,107 @@ async savePeriod(date, periodLength, cycleLength) {
   return await PeriodWiseDB.save("cycleRecords", record);
 },
 
-  calculatePredictions(record, history = []) {
+  
+calculatePredictions(record, history = []) {
 
-    if (!record) return null;
+  if (!record) return null;
 
-    const start = new Date(record.startDate + "T12:00:00");
+  // Combine the supplied record with history and remove
+  // duplicate start dates.
+  const allRecords = [record, ...history];
 
-    if (isNaN(start.getTime())) return null;
+  const uniqueRecords = Array.from(
+    new Map(
+      allRecords.map(item => [item.startDate, item])
+    ).values()
+  );
 
-    // Use up to three recent saved cycle-length estimates.
-    const recentLengths = history
-      .slice(0, 3)
-      .map(item => Number(item.cycleLength))
-      .filter(length =>
-        Number.isFinite(length) &&
-        length >= 15 &&
-        length <= 60
-      );
+  // Sort newest period first.
+  uniqueRecords.sort((a, b) =>
+    b.startDate.localeCompare(a.startDate)
+  );
 
-    // Fall back to the latest record when history is insufficient.
-    const lengths = recentLengths.length
-      ? recentLengths
-      : [Number(record.cycleLength)];
+  const latestRecord = uniqueRecords[0];
 
-    const averageCycleLength = Math.round(
-      lengths.reduce((total, length) => total + length, 0) /
-      lengths.length
+  const start = new Date(
+    latestRecord.startDate + "T12:00:00"
+  );
+
+  if (isNaN(start.getTime())) return null;
+
+  // Calculate actual intervals between consecutive
+  // recorded period start dates.
+  const actualLengths = [];
+
+  for (let i = 0; i < uniqueRecords.length - 1; i++) {
+
+    const newer = uniqueRecords[i].startDate.split("-").map(Number);
+    const older = uniqueRecords[i + 1].startDate.split("-").map(Number);
+
+    const newerDay = Date.UTC(
+      newer[0], newer[1] - 1, newer[2]
     );
 
-    const nextPeriod = new Date(start);
-
-    nextPeriod.setDate(
-      nextPeriod.getDate() + averageCycleLength
+    const olderDay = Date.UTC(
+      older[0], older[1] - 1, older[2]
     );
 
-    // Ovulation is estimated approximately 14 days
-    // before the next expected period.
-    const ovulation = new Date(nextPeriod);
+    const interval = Math.round(
+      (newerDay - olderDay) / 86400000
+    );
 
-    ovulation.setDate(ovulation.getDate() - 14);
+    if (interval >= 15 && interval <= 60) {
+      actualLengths.push(interval);
+    }
 
-    const fertileStart = new Date(ovulation);
-    fertileStart.setDate(fertileStart.getDate() - 5);
+    if (actualLengths.length === 3) break;
+  }
 
-    const fertileEnd = new Date(ovulation);
-    fertileEnd.setDate(fertileEnd.getDate() + 1);
+  // Use actual intervals where available.
+  // Otherwise use the latest saved cycle-length estimate.
+  const lengths = actualLengths.length
+    ? actualLengths
+    : [Number(latestRecord.cycleLength)];
 
-    return {
-      nextPeriod,
-      ovulation,
-      fertileStart,
-      fertileEnd,
-      averageCycleLength
-    };
-  },
+  const validLengths = lengths.filter(length =>
+    Number.isFinite(length) &&
+    length >= 15 &&
+    length <= 60
+  );
+
+  if (!validLengths.length) return null;
+
+  const averageCycleLength = Math.round(
+    validLengths.reduce((total, length) => total + length, 0) /
+    validLengths.length
+  );
+
+  const nextPeriod = new Date(start);
+
+  nextPeriod.setDate(
+    nextPeriod.getDate() + averageCycleLength
+  );
+
+  // Ovulation is estimated approximately 14 days
+  // before the next expected period.
+  const ovulation = new Date(nextPeriod);
+
+  ovulation.setDate(ovulation.getDate() - 14);
+
+  const fertileStart = new Date(ovulation);
+  fertileStart.setDate(fertileStart.getDate() - 5);
+
+  const fertileEnd = new Date(ovulation);
+  fertileEnd.setDate(fertileEnd.getDate() + 1);
+
+  return {
+    nextPeriod,
+    ovulation,
+    fertileStart,
+    fertileEnd,
+    averageCycleLength
+  };
+},
 
   formatDate(date) {
 
