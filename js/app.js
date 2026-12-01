@@ -256,7 +256,11 @@ async function loadCycleHistory() {
       }
     }
 
-    updateCycleOverview(records[0], records);
+    try {
+  updateCycleOverview(records[0], records);
+} catch (predictionError) {
+  console.error("Cycle prediction error:", predictionError);
+}
 
   } catch (error) {
     console.error("Cycle history error:", error);
