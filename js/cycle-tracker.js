@@ -163,9 +163,13 @@ calculatePredictions(record, history = []) {
   // Use actual intervals where available.
   // Otherwise use the latest saved cycle-length estimate.
   const lengths = actualLengths.length
-    ? actualLengths
-    : [Number(latestRecord.cycleLength)];
-
+  ? actualLengths
+  : [
+      Number(
+        latestRecord.averageCycleLength ??
+        latestRecord.cycleLength
+      )
+    ];
   const validLengths = lengths.filter(length =>
     Number.isFinite(length) &&
     length >= 15 &&
