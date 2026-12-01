@@ -1,58 +1,92 @@
 
 const PeriodWiseCycle = {
 
-  async savePeriod(date, periodLength, cycleLength) {
+async savePeriod(date, periodLength, cycleLength) {
 
-    if (!date || !periodLength || !cycleLength) {
-      throw new Error("Please complete all cycle information.");
-    }
+  if (!date || !periodLength || !cycleLength) {
+    throw new Error("Please complete all cycle information.");
+  }
 
-    const startDate = new Date(date + "T00:00:00");
+  const startDate = new Date(date + "T00:00:00");
 
-    if (isNaN(startDate.getTime())) {
-      throw new Error("Please enter a valid period date.");
-    }
+  if (isNaN(startDate.getTime())) {
+    throw new Error("Please enter a valid period date.");
+  }
 
-    // Compare calendar dates, not the current time.
-    // This allows users to record a period starting today.
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-    if (startDate > today) {
-      throw new Error("Period start date cannot be in the future.");
-    }
+  if (startDate > today) {
+    throw new Error("Period start date cannot be in the future.");
+  }
 
-    if (periodLength < 1 || periodLength > 10) {
-      throw new Error("Period duration must be between 1 and 10 days.");
-    }
+  const duration = Number(periodLength);
+  const enteredCycleLength = Number(cycleLength);
 
-    if (cycleLength < 15 || cycleLength > 60) {
-      throw new Error("Cycle length must be between 15 and 60 days.");
-    }
+  if (!Number.isFinite(duration) ||
+      duration < 1 || duration > 10) {
+    throw new Error("Period duration must be between 1 and 10 days.");
+  }
 
-    const record = {
-      startDate: date,
-      periodLength: Number(periodLength),
-      cycleLength: Number(cycleLength),
-      createdAt: new Date().toISOString()
-    };
+  if (!Number.isFinite(enteredCycleLength) ||
+      enteredCycleLength < 15 || enteredCycleLength > 60) {
+    throw new Error("Cycle length must be between 15 and 60 days.");
+  }
 
-    return await PeriodWiseDB.save("cycleRecords", record);
-  },
+  // Retrieve existing records without changing them.
+  const history = await this.getHistory();
 
-  async getHistory() {
+  // Prevent duplicate period start dates.
+  const duplicate = history.some(item => item.startDate === date);
 
-    const records = await PeriodWiseDB.getAll("cycleRecords");
+  if (duplicate) {
+    throw new Error("A period with this start date has already been recorded.");
+  }
 
-    return records.sort((a, b) =>
-      new Date(b.startDate) - new Date(a.startDate)
+  // Find the closest earlier confirmed period.
+  const previousRecord = history.find(item =>
+    item.startDate < date
+  );
+
+  let calculatedCycleLength = enteredCycleLength;
+
+  if (previousRecord) {
+
+    const currentParts = date.split("-").map(Number);
+    const previousParts = previousRecord.startDate
+      .split("-")
+      .map(Number);
+
+    const currentDay = Date.UTC(
+      currentParts[0],
+      currentParts[1] - 1,
+      currentParts[2]
     );
-  },
 
-  async deletePeriod(id) {
+    const previousDay = Date.UTC(
+      previousParts[0],
+      previousParts[1] - 1,
+      previousParts[2]
+    );
 
-    return await PeriodWiseDB.delete("cycleRecords", id);
-  },
+    const actualInterval = Math.round(
+      (currentDay - previousDay) / 86400000
+    );
+
+    if (actualInterval >= 15 && actualInterval <= 60) {
+      calculatedCycleLength = actualInterval;
+    }
+  }
+
+  const record = {
+    startDate: date,
+    periodLength: duration,
+    cycleLength: calculatedCycleLength,
+    createdAt: new Date().toISOString()
+  };
+
+  return await PeriodWiseDB.save("cycleRecords", record);
+},
 
   calculatePredictions(record, history = []) {
 
