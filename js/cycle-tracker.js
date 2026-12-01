@@ -109,8 +109,7 @@ calculatePredictions(record, history = []) {
 
   if (!record) return null;
 
-  // Combine the supplied record with history and remove
-  // duplicate start dates.
+  // Combine records and remove duplicate start dates.
   const allRecords = [record, ...history];
 
   const uniqueRecords = Array.from(
@@ -132,8 +131,7 @@ calculatePredictions(record, history = []) {
 
   if (isNaN(start.getTime())) return null;
 
-  // Calculate actual intervals between consecutive
-  // recorded period start dates.
+  // Calculate actual intervals between recorded periods.
   const actualLengths = [];
 
   for (let i = 0; i < uniqueRecords.length - 1; i++) {
@@ -160,16 +158,33 @@ calculatePredictions(record, history = []) {
     if (actualLengths.length === 3) break;
   }
 
+  // Determine whether recent cycles are consistent or variable.
+  let cyclePattern = "insufficient";
+  let cycleRange = null;
+
+  if (actualLengths.length >= 2) {
+
+    const shortestCycle = Math.min(...actualLengths);
+    const longestCycle = Math.max(...actualLengths);
+
+    cycleRange = longestCycle - shortestCycle;
+
+    cyclePattern = cycleRange > 7
+      ? "variable"
+      : "relatively_consistent";
+  }
+
   // Use actual intervals where available.
-  // Otherwise use the latest saved cycle-length estimate.
+  // Otherwise use the saved cycle-length estimate.
   const lengths = actualLengths.length
-  ? actualLengths
-  : [
-      Number(
-        latestRecord.averageCycleLength ??
-        latestRecord.cycleLength
-      )
-    ];
+    ? actualLengths
+    : [
+        Number(
+          latestRecord.averageCycleLength ??
+          latestRecord.cycleLength
+        )
+      ];
+
   const validLengths = lengths.filter(length =>
     Number.isFinite(length) &&
     length >= 15 &&
@@ -189,7 +204,7 @@ calculatePredictions(record, history = []) {
     nextPeriod.getDate() + averageCycleLength
   );
 
-  // Ovulation is estimated approximately 14 days
+  // Estimate ovulation approximately 14 days
   // before the next expected period.
   const ovulation = new Date(nextPeriod);
 
@@ -206,7 +221,10 @@ calculatePredictions(record, history = []) {
     ovulation,
     fertileStart,
     fertileEnd,
-    averageCycleLength
+    averageCycleLength,
+    cyclePattern,
+    cycleRange,
+    recentCycleLengths: actualLengths
   };
 },
 
