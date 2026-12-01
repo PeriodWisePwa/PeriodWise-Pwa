@@ -34,7 +34,7 @@ async savePeriod(date, periodLength, cycleLength) {
   }
 
   // Retrieve existing records without changing them.
-  const history = await this.getHistory();
+  const history = await PeriodWiseCycle.getHistory();
 
   // Prevent duplicate period start dates.
   const duplicate = history.some(item => item.startDate === date);
