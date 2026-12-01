@@ -162,46 +162,184 @@ if (periodStart) {
 periodStart.max = new Date().toLocaleDateString("en-CA");
 }
 
+let cycleLengthConfirmed = false;
+
 if (cycleForm) {
 
-cycleForm.addEventListener("submit", async function (event) {
+  const confirmationBox =
+    document.getElementById("cycleLengthConfirmation");
 
-  event.preventDefault();
+  const suggestionMessage =
+    document.getElementById("cycleLengthSuggestion");
 
-  setMessage("cycleMessage", "Saving your period...");
+  const confirmButton =
+    document.getElementById("confirmCycleLength");
 
-  try {
+  const changeButton =
+    document.getElementById("changeCycleLength");
 
-    await PeriodWiseCycle.savePeriod(
-      periodStart.value,
-      Number(periodDuration.value),
-      Number(cycleLength.value)
-    );
+  cycleForm.addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    if (!cycleLengthConfirmed) {
+
+      try {
+
+        const history = await PeriodWiseCycle.getHistory();
+
+        const dates = [
+          periodStart.value,
+          ...history.map(item => item.startDate)
+        ];
+
+        const uniqueDates = [...new Set(dates)]
+          .sort((a, b) => b.localeCompare(a));
+
+        const actualLengths = [];
+
+        for (let i = 0; i < uniqueDates.length - 1; i++) {
+
+          const newer = new Date(
+            uniqueDates[i] + "T00:00:00Z"
+          );
+
+          const older = new Date(
+            uniqueDates[i + 1] + "T00:00:00Z"
+          );
+
+          const interval = Math.round(
+            (newer - older) / 86400000
+          );
+
+          if (interval >= 15 && interval <= 60) {
+            actualLengths.push(interval);
+          }
+
+          if (actualLengths.length === 3) break;
+        }
+
+        let suggestedLength;
+
+        if (actualLengths.length > 0) {
+
+          suggestedLength = Math.round(
+            actualLengths.reduce((sum, value) => sum + value, 0) /
+            actualLengths.length
+          );
+
+          suggestionMessage.textContent =
+            actualLengths.length === 1
+              ? "Based on your previous period records, your last cycle was " +
+                suggestedLength + " days. Is this correct?"
+              : "Based on your recent period records, your average cycle length is " +
+                suggestedLength + " days. Is this correct?";
+
+        } else {
+
+          suggestedLength = Number(cycleLength.value);
+
+          suggestionMessage.textContent =
+            "You don't have enough previous period records to calculate an average. Would you like to use " +
+            suggestedLength + " days as your usual cycle length?";
+
+        }
+
+        cycleLength.value = suggestedLength;
+
+        confirmationBox.style.display = "block";
+
+        setMessage(
+          "cycleMessage",
+          "Please review your cycle length before saving."
+        );
+
+        confirmationBox.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+
+        return;
+
+      } catch (error) {
+
+        console.error("Cycle length calculation error:", error);
+
+        setMessage(
+          "cycleMessage",
+          "Unable to calculate your cycle length. Please try again."
+        );
+
+        return;
+
+      }
+    }
+
+    setMessage("cycleMessage", "Saving your period...");
+
+    try {
+
+      await PeriodWiseCycle.savePeriod(
+        periodStart.value,
+        Number(periodDuration.value),
+        Number(cycleLength.value)
+      );
+
+      setMessage(
+        "cycleMessage",
+        "Your period record has been saved successfully."
+      );
+
+      cycleForm.reset();
+
+      periodDuration.value = 5;
+      cycleLength.value = 28;
+
+      cycleLengthConfirmed = false;
+
+      confirmationBox.style.display = "none";
+
+      await loadCycleHistory();
+
+    } catch (error) {
+
+      console.error("Cycle saving error:", error);
+
+      cycleLengthConfirmed = false;
+
+      setMessage(
+        "cycleMessage",
+        error.message || "Unable to save your period."
+      );
+
+    }
+
+  });
+
+  confirmButton.addEventListener("click", function () {
+
+    cycleLengthConfirmed = true;
+
+    confirmationBox.style.display = "none";
+
+    cycleForm.requestSubmit();
+
+  });
+
+  changeButton.addEventListener("click", function () {
+
+    cycleLengthConfirmed = true;
+
+    confirmationBox.style.display = "none";
 
     setMessage(
       "cycleMessage",
-      "Your period record has been saved successfully."
+      "Enter your usual cycle length, then tap Save Period."
     );
 
-    cycleForm.reset();
+    cycleLength.focus();
 
-    periodDuration.value = 5;
-    cycleLength.value = 28;
-
-    await loadCycleHistory();
-
-  } catch (error) {
-
-    console.error("Cycle saving error:", error);
-
-    setMessage(
-      "cycleMessage",
-      error.message || "Unable to save your period."
-    );
-
-  }
-
-});
+  });
 
 }
 
