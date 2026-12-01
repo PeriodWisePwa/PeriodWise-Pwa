@@ -559,6 +559,40 @@ if (overdueDays === 0) {
     }
   }
 
+  // Display a message explaining the detected cycle pattern.
+  if (periodStatusMessage) {
+
+    const patternMessage = document.createElement("p");
+
+    if (predictions.cyclePattern === "variable") {
+
+      const lengths = predictions.recentCycleLengths;
+
+      const shortest = Math.min(...lengths);
+      const longest = Math.max(...lengths);
+
+      patternMessage.textContent =
+        "Your recent cycles have varied between " +
+        shortest + " and " + longest +
+        " days. Your next period and ovulation dates may be less predictable.";
+
+    } else if (
+      predictions.cyclePattern === "relatively_consistent"
+    ) {
+
+      patternMessage.textContent =
+        "Your recent cycles have been relatively consistent. Remember that period and ovulation predictions are estimates.";
+
+    } else {
+
+      patternMessage.textContent =
+        "More recorded cycles are needed to assess your cycle pattern.";
+
+    }
+
+    periodStatusMessage.appendChild(patternMessage);
+  }
+
   fertileWindowDisplay.textContent =
     PeriodWiseCycle.formatDate(predictions.fertileStart) +
     " – " +
