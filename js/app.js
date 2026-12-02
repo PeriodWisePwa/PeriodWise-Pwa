@@ -343,6 +343,102 @@ if (cycleForm) {
 
 }
 
+function updateHomeCycleOverview(records) {
+
+  const status = document.getElementById("homeCycleStatus");
+  const cycleDayDisplay = document.getElementById("homeCycleDay");
+  const nextPeriodDisplay = document.getElementById("homeNextPeriod");
+  const message = document.getElementById("homeCycleMessage");
+  const button = document.getElementById("homeCycleButton");
+
+  if (!status || !cycleDayDisplay ||
+      !nextPeriodDisplay || !message) return;
+
+  // No saved period records.
+  if (!records || records.length === 0) {
+
+    status.textContent = "Getting started";
+    cycleDayDisplay.textContent = "--";
+    nextPeriodDisplay.textContent = "Not available yet";
+    message.textContent = "Add your last period date to begin.";
+
+    if (button) {
+      button.textContent = "Set Up Cycle Tracker";
+    }
+
+    return;
+  }
+
+  // The latest period is the first record.
+  const latestRecord = records[0];
+
+  const parts = latestRecord.startDate.split("-").map(Number);
+
+  const startDay = Date.UTC(
+    parts[0], parts[1] - 1, parts[2]
+  );
+
+  const today = new Date();
+
+  const todayDay = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const cycleDay = Math.floor(
+    (todayDay - startDay) / 86400000
+  ) + 1;
+
+  status.textContent = "Tracking active";
+
+  cycleDayDisplay.textContent =
+    cycleDay > 0 ? cycleDay : "--";
+
+  if (button) {
+    button.textContent = "View Cycle Tracker";
+  }
+
+  const predictions =
+    PeriodWiseCycle.calculatePredictions(
+      latestRecord,
+      records
+    );
+
+  if (!predictions) {
+    nextPeriodDisplay.textContent = "Not available yet";
+    message.textContent =
+      "Continue recording your periods to calculate predictions.";
+    return;
+  }
+
+  nextPeriodDisplay.textContent =
+    PeriodWiseCycle.formatDate(predictions.nextPeriod);
+
+  if (predictions.cyclePattern === "variable") {
+
+    const lengths = predictions.recentCycleLengths;
+
+    message.textContent =
+      "Your recent cycles have varied between " +
+      Math.min(...lengths) + " and " +
+      Math.max(...lengths) +
+      " days. Predictions may be less predictable.";
+
+  } else if (
+    predictions.cyclePattern === "relatively_consistent"
+  ) {
+
+    message.textContent =
+      "Your recent cycles have been relatively consistent. Predictions are still estimates.";
+
+  } else {
+
+    message.textContent =
+      "Keep recording your periods to help identify your cycle pattern.";
+
+  }
+}
 
 async function loadCycleHistory() {
   const container = document.getElementById("cycleHistory");
