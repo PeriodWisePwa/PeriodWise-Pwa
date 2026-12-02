@@ -449,6 +449,8 @@ async function loadCycleHistory() {
   try {
     const records = await PeriodWiseCycle.getHistory();
 
+    updateHomeCycleOverview(records);
+    
     container.innerHTML = "";
 
     if (records.length === 0) {
