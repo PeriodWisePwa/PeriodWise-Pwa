@@ -2,9 +2,25 @@ const CACHE_NAME = 'periodwise-cache-v1';
 const urlsToCache = [
   '/',
   '/index.html',
-  '/styles.css',
-  '/script.js',
-  '/images/logo.png', // Add all static assets like images, icons here
+  '/manifest.json',
+  '/css/main.css',
+
+  '/icon-192.png',
+  '/icon-512.png',
+
+  '/js/supabase-client.js',
+  '/js/auth.js',
+  '/js/entitlements.js',
+  '/js/database.js',
+  '/js/cycle-tracker.js',
+  '/js/fertility-tracker.js',
+  '/js/health-reports.js',
+  '/js/navigation.js',
+  '/js/app.js',
+  '/js/advanced-bbt-chart.js',
+  '/js/ttc-journal.js',
+  '/js/appointment-tracker.js',
+  '/js/health-reports-payments.js'
 ];
 
 // Install the service worker and cache assets
