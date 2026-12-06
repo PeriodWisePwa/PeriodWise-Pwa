@@ -22,10 +22,33 @@
     }
   ],
   "screenshots": [
-    {
-      "src": "https://app.periodwise.online/screenshot1.png",
-      "sizes": "1080x2340",
-      "type": "image/png"
-    }
-  ]
+  {
+    "src": "https://app.periodwise.online/Screenshot_20261204-190124.png",
+    "sizes": "1080x2340",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "PeriodWise Dashboard"
+  },
+  {
+    "src": "https://app.periodwise.online/Screenshot_20261204-190605.png",
+    "sizes": "1080x2340",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "Period Cycle Tracker"
+  },
+  {
+    "src": "https://app.periodwise.online/Screenshot_20261204-190654.png",
+    "sizes": "1080x2340",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "Fertility Tracker"
+  },
+  {
+    "src": "https://app.periodwise.online/Screenshot_20261204-190732.png",
+    "sizes": "1080x2340",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "TTC Journal"
+  }
+]
 }
