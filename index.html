@@ -1800,5 +1800,55 @@ if ("serviceWorker" in navigator) {
 <!-- END PERIODWISE WELCOME POPUP -->
 
 
+  
+<script>
+// PERIODWISE WELCOME POPUP BEHAVIOUR
+document.addEventListener("DOMContentLoaded", function () {
+
+    const popup = document.getElementById("periodWiseWelcomePopup");
+    const closeButton = document.getElementById("closeWelcomePopup");
+    const exploreButton = document.getElementById("explorePeriodWiseButton");
+    const reportsButton = document.getElementById("openHealthReportsButton");
+
+    if (!popup) return;
+
+    // Show once whenever the app is opened
+    popup.style.display = "flex";
+
+    // Close popup
+    function closeWelcomePopup() {
+        popup.style.display = "none";
+    }
+
+    if (closeButton) {
+        closeButton.addEventListener("click", closeWelcomePopup);
+    }
+
+    // Explore PeriodWise: close popup and reveal the dashboard
+    if (exploreButton) {
+        exploreButton.addEventListener("click", closeWelcomePopup);
+    }
+
+    // Open Health Reports
+    if (reportsButton) {
+        reportsButton.addEventListener("click", function () {
+            closeWelcomePopup();
+
+            if (typeof showPage === "function") {
+                showPage("reports");
+            }
+        });
+    }
+
+    // Close when the user taps outside the popup
+    popup.addEventListener("click", function (event) {
+        if (event.target === popup) {
+            closeWelcomePopup();
+        }
+    });
+
+});
+</script>
+
 </body>
 </html>
