@@ -1778,9 +1778,9 @@ if ("serviceWorker" in navigator) {
         <div class="welcome-feature">
             <h3>Visit Our Store</h3>
             <p>Discover PeriodWise journals and helpful resources.</p>
-            <a href="https://periodwise.online/shop/" target="_blank" rel="noopener">
-                Visit Store
-            </a>
+            <button id="openPeriodWiseShopButton">
+    Visit Store
+</button>
         </div>
 
         <div class="welcome-feature">
@@ -1792,8 +1792,12 @@ if ("serviceWorker" in navigator) {
         </div>
 
         <button id="explorePeriodWiseButton" class="welcome-explore">
-            Explore PeriodWise
-        </button>
+    Explore PeriodWise
+</button>
+
+<button id="closeWelcomeBottomButton" class="welcome-close-bottom">
+    Close and Continue
+</button>
 
     </div>
 </div>
@@ -1809,6 +1813,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const closeButton = document.getElementById("closeWelcomePopup");
     const exploreButton = document.getElementById("explorePeriodWiseButton");
     const reportsButton = document.getElementById("openHealthReportsButton");
+    const bottomCloseButton =
+    document.getElementById("closeWelcomeBottomButton");
+
+const shopButton =
+    document.getElementById("openPeriodWiseShopButton");
 
     if (!popup) return;
 
@@ -1828,6 +1837,20 @@ document.addEventListener("DOMContentLoaded", function () {
     if (exploreButton) {
         exploreButton.addEventListener("click", closeWelcomePopup);
     }
+
+  if (bottomCloseButton) {
+    bottomCloseButton.addEventListener("click", closeWelcomePopup);
+}
+
+if (shopButton) {
+    shopButton.addEventListener("click", function () {
+        closeWelcomePopup();
+
+        if (typeof showPage === "function") {
+            showPage("shop");
+        }
+    });
+}
 
     // Open Health Reports
     if (reportsButton) {
