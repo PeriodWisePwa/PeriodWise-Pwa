@@ -1652,3 +1652,23 @@ main {
     font-weight: bold;
 }
 
+/* Premium secondary popup action */
+.welcome-close-bottom {
+    display: block;
+    width: 100%;
+    margin-top: 9px;
+    padding: 11px;
+    background: #ffffff;
+    color: #666666;
+    border: 1px solid #e8e0e4;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.welcome-close-bottom:hover {
+    background: #fff5f8;
+}
+
