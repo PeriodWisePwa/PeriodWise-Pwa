@@ -1559,3 +1559,96 @@ main {
   text-align: center;
 }
 
+
+/* PERIODWISE WELCOME POPUP */
+.welcome-popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.65);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.welcome-popup {
+    position: relative;
+    background: #ffffff;
+    color: #333333;
+    width: 100%;
+    max-width: 430px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 24px 18px;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.welcome-popup h2 {
+    color: #e91e63;
+    margin: 5px 25px 8px;
+    font-size: 23px;
+}
+
+.welcome-tagline {
+    font-size: 13px;
+    color: #666666;
+    margin-bottom: 18px;
+}
+
+.welcome-close {
+    position: absolute;
+    top: 8px;
+    right: 13px;
+    border: none;
+    background: transparent;
+    color: #666666;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.welcome-feature {
+    background: #fff5f8;
+    border: 1px solid #f8d5e1;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+.welcome-feature h3 {
+    color: #c2185b;
+    font-size: 16px;
+    margin: 0 0 7px;
+}
+
+.welcome-feature p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+}
+
+.welcome-feature a,
+.welcome-feature button,
+.welcome-explore {
+    display: inline-block;
+    background: #e91e63;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 15px;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.welcome-explore {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    font-weight: bold;
+}
+
