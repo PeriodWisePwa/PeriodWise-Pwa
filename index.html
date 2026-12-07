@@ -1796,7 +1796,7 @@ if ("serviceWorker" in navigator) {
 </button>
 
 <button id="closeWelcomeBottomButton" class="welcome-close-bottom">
-    Close and Continue
+    Maybe Later
 </button>
 
     </div>
@@ -1818,6 +1818,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 const shopButton =
     document.getElementById("openPeriodWiseShopButton");
+    const bottomCloseButton =
+    document.getElementById("closeWelcomeBottomButton");
 
     if (!popup) return;
 
@@ -1837,6 +1839,10 @@ const shopButton =
     if (exploreButton) {
         exploreButton.addEventListener("click", closeWelcomePopup);
     }
+
+  if (bottomCloseButton) {
+    bottomCloseButton.addEventListener("click", closeWelcomePopup);
+}
 
   if (bottomCloseButton) {
     bottomCloseButton.addEventListener("click", closeWelcomePopup);
