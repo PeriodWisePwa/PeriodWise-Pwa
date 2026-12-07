@@ -1382,24 +1382,5 @@ await loadFertilityHistory();
 
 await loadPregnancyTestHistory();
 
-// =====================================
-// 11. SERVICE WORKER
-// =====================================
-
-if ("serviceWorker" in navigator) {
-
-window.addEventListener("load", function () {
-
-  navigator.serviceWorker.register("./service-worker.js")
-    .then(function () {
-      console.log("PeriodWise offline service registered.");
-    })
-    .catch(function (error) {
-      console.error("Offline setup failed:", error);
-    });
-
-});
-
-}
 
 });
