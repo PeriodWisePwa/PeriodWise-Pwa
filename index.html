@@ -1748,5 +1748,57 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
+  
+<!-- PERIODWISE WELCOME & EXPLORE POPUP -->
+<div id="periodWiseWelcomePopup" class="welcome-popup-overlay">
+
+    <div class="welcome-popup">
+
+        <button id="closeWelcomePopup" class="welcome-close" aria-label="Close">
+            &times;
+        </button>
+
+        <h2>Welcome to PeriodWise</h2>
+        <p class="welcome-tagline">
+            Understand Your Cycle. Understand Your Health.
+        </p>
+
+        <div class="welcome-feature">
+            <h3>Premium Health Reports</h3>
+            <p>
+                Get organised, downloadable and printable reports
+                of your menstrual cycle, fertility observations
+                and TTC records.
+            </p>
+            <button onclick="document.getElementById('periodWiseWelcomePopup').style.display='none'; if(typeof showSection==='function') showSection('reports');">
+                Explore Health Reports
+            </button>
+        </div>
+
+        <div class="welcome-feature">
+            <h3>Visit Our Store</h3>
+            <p>Discover PeriodWise journals and helpful resources.</p>
+            <a href="https://periodwise.online/shop/" target="_blank" rel="noopener">
+                Visit Store
+            </a>
+        </div>
+
+        <div class="welcome-feature">
+            <h3>Read Educational Articles</h3>
+            <p>Learn more about menstrual cycles, fertility and women's health.</p>
+            <a href="https://periodwise.online/blog/" target="_blank" rel="noopener">
+                Read Articles
+            </a>
+        </div>
+
+        <button id="explorePeriodWiseButton" class="welcome-explore">
+            Explore PeriodWise
+        </button>
+
+    </div>
+</div>
+<!-- END PERIODWISE WELCOME POPUP -->
+
+
 </body>
 </html>
