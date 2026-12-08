@@ -1,0 +1,15 @@
+
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.periodwise.app.twa",
+      "sha256_cert_fingerprints": [
+        "48:9A:EF:46:71:B9:8E:64:26:A6:80:A1:AD:5C:96:27:75:FB:A3:43:7A:1F:E1:F6:78:0A:BC:06:37:12:02:3C"
+      ]
+    }
+  }
+]
