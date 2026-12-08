@@ -1803,8 +1803,10 @@ if ("serviceWorker" in navigator) {
 </div>
 <!-- END PERIODWISE WELCOME POPUP -->
 
-
+ 
+<script>
   
+
 <script>
 // PERIODWISE WELCOME POPUP BEHAVIOUR
 document.addEventListener("DOMContentLoaded", function () {
@@ -1813,63 +1815,60 @@ document.addEventListener("DOMContentLoaded", function () {
     const closeButton = document.getElementById("closeWelcomePopup");
     const exploreButton = document.getElementById("explorePeriodWiseButton");
     const reportsButton = document.getElementById("openHealthReportsButton");
-    const bottomCloseButton =
-    document.getElementById("closeWelcomeBottomButton");
-
-const shopButton =
-    document.getElementById("openPeriodWiseShopButton");
-    const bottomCloseButton =
-    document.getElementById("closeWelcomeBottomButton");
+    const bottomCloseButton = document.getElementById("closeWelcomeBottomButton");
+    const shopButton = document.getElementById("openPeriodWiseShopButton");
 
     if (!popup) return;
 
-    // Show once whenever the app is opened
+    // Show popup whenever the app opens
     popup.style.display = "flex";
 
-    // Close popup
+    // Close popup without changing the current page
     function closeWelcomePopup() {
         popup.style.display = "none";
     }
 
+    // Top close button
     if (closeButton) {
         closeButton.addEventListener("click", closeWelcomePopup);
     }
 
-    // Explore PeriodWise: close popup and reveal the dashboard
+    // Explore PeriodWise: close popup and remain on dashboard
     if (exploreButton) {
-        exploreButton.addEventListener("click", closeWelcomePopup);
+        exploreButton.addEventListener("click", function () {
+            closeWelcomePopup();
+            if (typeof showPage === "function") {
+                showPage("dashboard");
+            }
+        });
     }
 
-  if (bottomCloseButton) {
-    bottomCloseButton.addEventListener("click", closeWelcomePopup);
-}
+    // Maybe Later: close popup and remain on current page
+    if (bottomCloseButton) {
+        bottomCloseButton.addEventListener("click", closeWelcomePopup);
+    }
 
-  if (bottomCloseButton) {
-    bottomCloseButton.addEventListener("click", closeWelcomePopup);
-}
-
-if (shopButton) {
-    shopButton.addEventListener("click", function () {
-        closeWelcomePopup();
-
-        if (typeof showPage === "function") {
-            showPage("shop");
-        }
-    });
-}
+    // Visit the in-app Shop
+    if (shopButton) {
+        shopButton.addEventListener("click", function () {
+            closeWelcomePopup();
+            if (typeof showPage === "function") {
+                showPage("shop");
+            }
+        });
+    }
 
     // Open Health Reports
     if (reportsButton) {
         reportsButton.addEventListener("click", function () {
             closeWelcomePopup();
-
             if (typeof showPage === "function") {
                 showPage("reports");
             }
         });
     }
 
-    // Close when the user taps outside the popup
+    // Close when tapping outside the popup
     popup.addEventListener("click", function (event) {
         if (event.target === popup) {
             closeWelcomePopup();
